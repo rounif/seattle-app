@@ -3,436 +3,171 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="바다와 숲이 어우러진 시애틀의 대표 여행지와 여행 팁을 만나 보세요.">
-    <title>나의 시애틀 | 여행 가이드</title>
-    <style>
-        :root {
-            color-scheme: light;
-            --ink: #173b3b;
-            --muted: #587371;
-            --deep: #123f43;
-            --sea: #187b78;
-            --mist: #e9f4f0;
-            --paper: #fbfcf8;
-            --line: #dce9e3;
-            --white: #fff;
-        }
-
-        * {
-            box-sizing: border-box;
-        }
-
-        html {
-            scroll-behavior: smooth;
-        }
-
-        body {
-            margin: 0;
-            background: var(--paper);
-            color: var(--ink);
-            font-family: "Malgun Gothic", "Apple SD Gothic Neo", sans-serif;
-            line-height: 1.65;
-        }
-
-        a {
-            color: inherit;
-        }
-
-        a:focus-visible {
-            outline: 3px solid #e5a84b;
-            outline-offset: 4px;
-        }
-
-        .hero {
-            position: relative;
-            overflow: hidden;
-            padding: 76px 24px 82px;
-            background:
-                radial-gradient(ellipse at 88% 14%, rgba(107, 176, 146, 0.32), transparent 33%),
-                linear-gradient(118deg, #123f43 0%, #176d6b 58%, #3b8c78 100%);
-            color: var(--white);
-        }
-
-        .hero-inner,
-        .content {
-            width: min(1100px, 100%);
-            margin: 0 auto;
-        }
-
-        .hero-inner {
-            position: relative;
-            z-index: 1;
-        }
-
-        .eyebrow {
-            margin: 0 0 12px;
-            color: #a9d8c3;
-            font-size: 0.78rem;
-            font-weight: 700;
-            letter-spacing: 0.16em;
-        }
-
-        h1 {
-            margin: 0;
-            font-size: clamp(2.8rem, 7vw, 5.2rem);
-            letter-spacing: -0.07em;
-            line-height: 1.12;
-        }
-
-        .hero-copy {
-            max-width: 590px;
-            margin: 22px 0 0;
-            color: #e0efea;
-            font-size: clamp(1rem, 2vw, 1.18rem);
-            word-break: keep-all;
-        }
-
-        .hero-note {
-            display: inline-flex;
-            align-items: center;
-            gap: 8px;
-            margin-top: 28px;
-            padding: 8px 14px;
-            border: 1px solid rgba(255, 255, 255, 0.25);
-            border-radius: 999px;
-            background: rgba(255, 255, 255, 0.09);
-            color: #f2faf6;
-            font-size: 0.88rem;
-        }
-
-        .hero-symbol {
-            position: absolute;
-            top: 50%;
-            right: 5%;
-            display: flex;
-            align-items: center;
-            gap: 8px;
-            transform: translateY(-50%) rotate(-8deg);
-            font-size: clamp(3.5rem, 9vw, 7rem);
-            opacity: 0.88;
-            filter: drop-shadow(0 14px 18px rgba(5, 35, 35, 0.2));
-        }
-
-        .content {
-            padding: 68px 24px 76px;
-        }
-
-        .section-heading {
-            margin-bottom: 28px;
-        }
-
-        .section-heading .eyebrow {
-            margin-bottom: 6px;
-            color: var(--sea);
-        }
-
-        h2 {
-            margin: 0;
-            font-size: clamp(1.7rem, 4vw, 2.35rem);
-            letter-spacing: -0.045em;
-            line-height: 1.3;
-        }
-
-        .section-description {
-            margin: 10px 0 0;
-            color: var(--muted);
-            word-break: keep-all;
-        }
-
-        .places-grid {
-            display: grid;
-            grid-template-columns: repeat(3, minmax(0, 1fr));
-            gap: 20px;
-        }
-
-        .place-card {
-            overflow: hidden;
-            border: 1px solid var(--line);
-            border-radius: 18px;
-            background: var(--white);
-            box-shadow: 0 8px 24px rgba(25, 68, 58, 0.055);
-            transition: transform 180ms ease, box-shadow 180ms ease;
-        }
-
-        .place-card:hover {
-            transform: translateY(-4px);
-            box-shadow: 0 14px 30px rgba(25, 68, 58, 0.12);
-        }
-
-        .place-emoji {
-            display: grid;
-            min-height: 142px;
-            place-items: center;
-            background: var(--mist);
-            font-size: 4.1rem;
-        }
-
-        .place-card:nth-child(2) .place-emoji,
-        .place-card:nth-child(5) .place-emoji {
-            background: #f3eee1;
-        }
-
-        .place-card:nth-child(3) .place-emoji,
-        .place-card:nth-child(6) .place-emoji {
-            background: #eaf0e5;
-        }
-
-        .place-info {
-            padding: 19px 20px 21px;
-        }
-
-        .place-info h3 {
-            margin: 0;
-            font-size: 1.2rem;
-            letter-spacing: -0.035em;
-        }
-
-        .place-info > p:not(.best-time) {
-            min-height: 3.3em;
-            margin: 8px 0 16px;
-            color: var(--muted);
-            font-size: 0.93rem;
-            word-break: keep-all;
-        }
-
-        .best-time {
-            display: flex;
-            flex-wrap: wrap;
-            align-items: baseline;
-            gap: 3px 8px;
-            margin: 0;
-            padding-top: 12px;
-            border-top: 1px solid #edf2ee;
-            font-size: 0.88rem;
-        }
-
-        .best-time span {
-            color: var(--sea);
-            font-size: 0.78rem;
-            font-weight: 700;
-        }
-
-        .tips {
-            margin-top: 68px;
-            padding: 30px;
-            border: 1px solid #d7e8df;
-            border-radius: 22px;
-            background: linear-gradient(135deg, #eef6f0, #e5f1ed);
-        }
-
-        .tips .section-heading {
-            margin-bottom: 20px;
-        }
-
-        .tips-list {
-            display: grid;
-            grid-template-columns: repeat(3, minmax(0, 1fr));
-            gap: 16px;
-            margin: 0;
-            padding: 0;
-            list-style: none;
-            counter-reset: tip;
-        }
-
-        .tips-list li {
-            position: relative;
-            min-height: 112px;
-            padding: 18px 16px 16px 52px;
-            border: 1px solid rgba(23, 91, 78, 0.12);
-            border-radius: 14px;
-            background: rgba(255, 255, 255, 0.76);
-            color: var(--muted);
-            font-size: 0.91rem;
-            word-break: keep-all;
-            counter-increment: tip;
-        }
-
-        .tips-list li::before {
-            position: absolute;
-            top: 16px;
-            left: 16px;
-            display: grid;
-            width: 26px;
-            height: 26px;
-            place-items: center;
-            border-radius: 50%;
-            background: var(--deep);
-            color: var(--white);
-            content: counter(tip);
-            font-size: 0.8rem;
-            font-weight: 700;
-        }
-
-        .tips-list strong {
-            display: block;
-            margin-bottom: 4px;
-            color: var(--ink);
-        }
-
-        footer {
-            padding: 22px 24px;
-            border-top: 1px solid var(--line);
-            color: var(--muted);
-            font-size: 0.82rem;
-            text-align: center;
-        }
-
-        @media (max-width: 800px) {
-            .hero-symbol {
-                right: 3%;
-                opacity: 0.38;
-            }
-
-            .places-grid {
-                grid-template-columns: repeat(2, minmax(0, 1fr));
-            }
-
-            .tips-list {
-                grid-template-columns: 1fr;
-            }
-
-            .tips-list li {
-                min-height: auto;
-            }
-        }
-
-        @media (max-width: 540px) {
-            .hero {
-                padding: 62px 20px 66px;
-            }
-
-            .hero-symbol {
-                top: auto;
-                right: 16px;
-                bottom: 18px;
-                transform: rotate(-8deg);
-                font-size: 3rem;
-                opacity: 0.6;
-            }
-
-            .content {
-                padding: 52px 20px 60px;
-            }
-
-            .places-grid {
-                grid-template-columns: 1fr;
-                gap: 15px;
-            }
-
-            .place-emoji {
-                min-height: 124px;
-            }
-
-            .place-info > p:not(.best-time) {
-                min-height: 0;
-            }
-
-            .tips {
-                margin-top: 52px;
-                padding: 22px 16px;
-            }
-        }
-
-        @media (prefers-reduced-motion: reduce) {
-            html {
-                scroll-behavior: auto;
-            }
-
-            .place-card {
-                transition: none;
-            }
-        }
-    </style>
+    <meta name="description" content="시애틀의 고요하고 다정한 여행 풍경을 소개합니다.">
+    <title>나의 시애틀 — 시애틀 여행소개</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Crimson+Pro:wght@600&family=Noto+Serif+KR:wght@600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Commissioner:wght@400;500;600&family=Noto+Sans+KR:wght@400;500;600&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+    <script src="app.js" defer></script>
 </head>
 <body>
-    <header class="hero">
-        <div class="hero-inner">
-            <p class="eyebrow">TRAVEL GUIDE · WASHINGTON</p>
-            <h1>나의 시애틀</h1>
-            <p class="hero-copy">반짝이는 바다와 푸른 숲, 감각적인 도시가 함께하는 곳. 시애틀의 매력을 만날 수 있는 여행지를 소개합니다.</p>
-            <p class="hero-note"><span aria-hidden="true">🌊</span> 바다와 숲이 함께하는 여행</p>
-        </div>
-        <div class="hero-symbol" aria-hidden="true"><span>🌊</span><span>🌲</span></div>
-    </header>
-
-    <main class="content">
-        <section id="places" aria-labelledby="places-title">
-            <div class="section-heading">
-                <p class="eyebrow">PLACES TO VISIT</p>
-                <h2 id="places-title">시애틀에서 만나는 여섯 가지 풍경</h2>
-                <p class="section-description">도시의 전망부터 호숫가의 여유까지, 마음에 드는 곳을 골라 보세요.</p>
+    <div class="page">
+        <header class="hero">
+            <div class="hero-inner">
+                <div class="hero-copy">
+                    <h1>나의 시애틀</h1>
+                    <p>짙은 상록수 숲과 푸른 푸젯 사운드 바다가 맞닿은 도시, 시애틀에서 만난 고요하고 다정한 풍경들을 한곳에 모았습니다.</p>
+                </div>
+                <div class="hero-image">
+                    <img data-photo="0" alt="아침 안개가 낀 시애틀 푸젯 사운드 바다와 상록수 숲 전경">
+                </div>
             </div>
+        </header>
 
-            <div class="places-grid">
-                <article class="place-card">
-                    <div class="place-emoji" aria-hidden="true">🗼</div>
-                    <div class="place-info">
-                        <h3>스페이스 니들</h3>
-                        <p>시애틀의 스카이라인과 푸젯 사운드를 한눈에 담는 랜드마크예요.</p>
-                        <p class="best-time"><span>가기 좋은 시간</span> 해 질 무렵</p>
+        <main class="main-content">
+            <section class="destinations" aria-label="시애틀 여행지 목록">
+                <div class="destinations-grid">
+                    <article class="destination-card">
+                        <div class="destination-image">
+                            <img data-photo="1" alt="파이크 플레이스 마켓 풍경">
+                        </div>
+                        <div class="destination-content">
+                            <div class="destination-details">
+                                <header class="destination-heading">
+                                    <span class="destination-tag">다운타운</span>
+                                    <h2>파이크 플레이스 마켓</h2>
+                                </header>
+                                <p>바다 내음과 신선한 꽃다발, 이른 아침의 활기가 살아 숨 쉬는 시애틀의 오래된 시장</p>
+                            </div>
+                            <footer class="card-actions">
+                                <button class="button button-secondary" type="button">수정</button>
+                                <button class="button button-danger" type="button">삭제</button>
+                            </footer>
+                        </div>
+                    </article>
+
+                    <article class="destination-card">
+                        <div class="destination-image">
+                            <img data-photo="2" alt="케리 파크 풍경">
+                        </div>
+                        <div class="destination-content">
+                            <div class="destination-details">
+                                <header class="destination-heading">
+                                    <span class="destination-tag">퀸 앤</span>
+                                    <h2>케리 파크</h2>
+                                </header>
+                                <p>스페이스 니들과 푸젯 사운드 바다 너머 레이니어 산까지 한눈에 담기는 고요한 언덕 전망대</p>
+                            </div>
+                            <footer class="card-actions">
+                                <button class="button button-secondary" type="button">수정</button>
+                                <button class="button button-danger" type="button">삭제</button>
+                            </footer>
+                        </div>
+                    </article>
+
+                    <article class="destination-card">
+                        <div class="destination-image">
+                            <img data-photo="3" alt="디스커버리 파크 풍경">
+                        </div>
+                        <div class="destination-content">
+                            <div class="destination-details">
+                                <header class="destination-heading">
+                                    <span class="destination-tag">매그놀리아</span>
+                                    <h2>디스커버리 파크</h2>
+                                </header>
+                                <p>울창한 전나무 숲길을 따라 걸으면 하얀 등대와 잔잔한 해변이 나타나는 도심 속 자연 쉼터</p>
+                            </div>
+                            <footer class="card-actions">
+                                <button class="button button-secondary" type="button">수정</button>
+                                <button class="button button-danger" type="button">삭제</button>
+                            </footer>
+                        </div>
+                    </article>
+
+                    <article class="destination-card">
+                        <div class="destination-image">
+                            <img data-photo="4" alt="치훌리 가든 앤 글래스 풍경">
+                        </div>
+                        <div class="destination-content">
+                            <div class="destination-details">
+                                <header class="destination-heading">
+                                    <span class="destination-tag">시애틀 센터</span>
+                                    <h2>치훌리 가든 앤 글래스</h2>
+                                </header>
+                                <p>숲과 빛을 닮은 다채로운 유리 공예 작품들이 정원처럼 펼쳐지는 몽환적인 전시 공간</p>
+                            </div>
+                            <footer class="card-actions">
+                                <button class="button button-secondary" type="button">수정</button>
+                                <button class="button button-danger" type="button">삭제</button>
+                            </footer>
+                        </div>
+                    </article>
+
+                    <article class="destination-card">
+                        <div class="destination-image">
+                            <img data-photo="5" alt="발라드 록스 풍경">
+                        </div>
+                        <div class="destination-content">
+                            <div class="destination-details">
+                                <header class="destination-heading">
+                                    <span class="destination-tag">발라드</span>
+                                    <h2>발라드 록스</h2>
+                                </header>
+                                <p>바다와 호수가 만나는 수문 너머로 연어가 헤엄치고 식물원 산책로가 이어지는 평화로운 수변 공원</p>
+                            </div>
+                            <footer class="card-actions">
+                                <button class="button button-secondary" type="button">수정</button>
+                                <button class="button button-danger" type="button">삭제</button>
+                            </footer>
+                        </div>
+                    </article>
+
+                    <article class="destination-card">
+                        <div class="destination-image">
+                            <img data-photo="6" alt="알키 비치 풍경">
+                        </div>
+                        <div class="destination-content">
+                            <div class="destination-details">
+                                <header class="destination-heading">
+                                    <span class="destination-tag">웨스트 시애틀</span>
+                                    <h2>알키 비치</h2>
+                                </header>
+                                <p>잔잔한 파도 소리를 들으며 해안 산책로를 걷고 시애틀 스카이라인의 노을을 바라보는 해변</p>
+                            </div>
+                            <footer class="card-actions">
+                                <button class="button button-secondary" type="button">수정</button>
+                                <button class="button button-danger" type="button">삭제</button>
+                            </footer>
+                        </div>
+                    </article>
+                </div>
+            </section>
+
+            <section class="add-destination" aria-label="새 여행지 추가">
+                <form class="add-form">
+                    <label class="form-field field-name">
+                        <span>여행지 이름</span>
+                        <input type="text" placeholder="예: 가스 웍스 파크">
+                    </label>
+                    <label class="form-field field-description">
+                        <span>한 줄 소개</span>
+                        <span class="input-with-icon">
+                            <span class="material-symbols-outlined" aria-hidden="true">edit_note</span>
+                            <input type="text" placeholder="장소의 분위기나 기억을 한 줄로 적어보세요">
+                        </span>
+                    </label>
+                    <div class="form-submit">
+                        <button class="button button-primary" type="button">
+                            <span class="material-symbols-outlined" aria-hidden="true">add_location_alt</span>
+                            추가
+                        </button>
                     </div>
-                </article>
-
-                <article class="place-card">
-                    <div class="place-emoji" aria-hidden="true">🐟</div>
-                    <div class="place-info">
-                        <h3>파이크 플레이스 마켓</h3>
-                        <p>활기찬 시장 골목에서 신선한 먹거리와 현지 분위기를 즐겨 보세요.</p>
-                        <p class="best-time"><span>가기 좋은 시간</span> 오전 시간대</p>
-                    </div>
-                </article>
-
-                <article class="place-card">
-                    <div class="place-emoji" aria-hidden="true">🌆</div>
-                    <div class="place-info">
-                        <h3>케리 파크</h3>
-                        <p>스페이스 니들과 다운타운이 어우러진 대표 전망을 만날 수 있어요.</p>
-                        <p class="best-time"><span>가기 좋은 시간</span> 해 질 무렵</p>
-                    </div>
-                </article>
-
-                <article class="place-card">
-                    <div class="place-emoji" aria-hidden="true">🎨</div>
-                    <div class="place-info">
-                        <h3>치훌리 가든 앤 글라스</h3>
-                        <p>화려한 유리 예술 작품과 정원이 만들어 내는 색을 감상해 보세요.</p>
-                        <p class="best-time"><span>가기 좋은 시간</span> 오후 늦게</p>
-                    </div>
-                </article>
-
-                <article class="place-card">
-                    <div class="place-emoji" aria-hidden="true">🎡</div>
-                    <div class="place-info">
-                        <h3>시애틀 대관람차</h3>
-                        <p>워터프런트 위에서 엘리엇 베이와 도시 풍경을 천천히 둘러보세요.</p>
-                        <p class="best-time"><span>가기 좋은 시간</span> 노을이 질 때</p>
-                    </div>
-                </article>
-
-                <article class="place-card">
-                    <div class="place-emoji" aria-hidden="true">🌿</div>
-                    <div class="place-info">
-                        <h3>가스 웍스 파크</h3>
-                        <p>유니언 호수와 시내를 바라보며 잔디밭에서 여유를 즐기기 좋아요.</p>
-                        <p class="best-time"><span>가기 좋은 시간</span> 맑은 오후</p>
-                    </div>
-                </article>
-            </div>
-        </section>
-
-        <section class="tips" aria-labelledby="tips-title">
-            <div class="section-heading">
-                <p class="eyebrow">A FEW LOCAL TIPS</p>
-                <h2 id="tips-title">여행 전에 챙기면 좋은 팁</h2>
-            </div>
-            <ol class="tips-list">
-                <li><strong>가벼운 겉옷을 챙겨요</strong>날씨가 변덕스러울 수 있으니 겹쳐 입을 옷과 우산을 준비하세요.</li>
-                <li><strong>대중교통을 미리 확인해요</strong>방문지 간 이동 경로와 ORCA 교통카드 사용 정보를 확인해 두세요.</li>
-                <li><strong>운영 시간과 입장권을 확인해요</strong>인기 명소는 예약이나 시간 지정 입장권이 필요할 수 있어요.</li>
-            </ol>
-        </section>
-    </main>
-
-    <footer>바다와 숲을 따라 즐기는 시애틀 여행</footer>
+                </form>
+            </section>
+        </main>
+    </div>
 </body>
 </html>
