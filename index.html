@@ -10,8 +10,10 @@
     <link href="https://fonts.googleapis.com/css2?family=Crimson+Pro:wght@600&family=Noto+Serif+KR:wght@600;700&display=swap" rel="stylesheet">
     <link href="https://fonts.googleapis.com/css2?family=Commissioner:wght@400;500;600&family=Noto+Sans+KR:wght@400;500;600&display=swap" rel="stylesheet">
     <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
     <link rel="stylesheet" href="style.css">
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
     <script src="config.js"></script>
     <script src="app.js" defer></script>
 </head>
@@ -89,6 +91,8 @@
         <button class="dialog-close button button-secondary" type="button" aria-label="자세히 보기 닫기">닫기</button>
         <h2 class="dialog-title"></h2>
         <p class="dialog-description"></p>
+        <div class="dialog-map" role="region" aria-label="여행지 위치 지도" hidden></div>
+        <p class="dialog-no-location" role="status" hidden>위치가 없습니다</p>
     </dialog>
 </body>
 </html>

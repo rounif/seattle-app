@@ -370,6 +370,19 @@ h1 {
     color: var(--on-surface-variant);
 }
 
+.dialog-map {
+    height: 280px;
+    margin-top: 16px;
+    overflow: hidden;
+    border: 1px solid var(--outline);
+    border-radius: 8px;
+}
+
+.dialog-no-location {
+    margin: 16px 0 0;
+    color: var(--on-surface-variant);
+}
+
 .destination-card {
     cursor: pointer;
 }

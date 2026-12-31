@@ -6639,8 +6639,12 @@ const submitButton = addForm.querySelector(".button-primary");
 const dialog = document.querySelector(".destination-dialog");
 const dialogTitle = dialog.querySelector(".dialog-title");
 const dialogDescription = dialog.querySelector(".dialog-description");
+const dialogMap = dialog.querySelector(".dialog-map");
+const dialogNoLocation = dialog.querySelector(".dialog-no-location");
 let editingId = null;
 let currentUser = null;
+let placeMap = null;
+let placeMarker = null;
 
 function showMessage(message, isError = false) {
     authMessage.textContent = message;
@@ -6827,7 +6831,7 @@ destinationsGrid.addEventListener("click", async (event) => {
 
     const { data, error } = await supabaseClient
         .from("places")
-        .select("id,name,description")
+        .select("id,name,description,latitude,longitude")
         .eq("id", id)
         .eq("user_id", currentUser.id)
         .maybeSingle();
@@ -6841,7 +6845,30 @@ destinationsGrid.addEventListener("click", async (event) => {
 
     dialogTitle.textContent = data.name;
     dialogDescription.textContent = data.description || "";
+    const hasCoordinates = Number.isFinite(data.latitude)
+        && Number.isFinite(data.longitude)
+        && data.latitude >= -90
+        && data.latitude <= 90
+        && data.longitude >= -180
+        && data.longitude <= 180;
+
+    dialogMap.hidden = !hasCoordinates;
+    dialogNoLocation.hidden = hasCoordinates;
     dialog.showModal();
+
+    if (hasCoordinates) {
+        if (!placeMap) {
+            placeMap = window.L.map(dialogMap).setView([data.latitude, data.longitude], 14);
+            window.L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+                attribution: '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap</a> contributors'
+            }).addTo(placeMap);
+        }
+
+        placeMap.invalidateSize();
+        placeMap.setView([data.latitude, data.longitude], 14);
+        if (placeMarker) placeMarker.remove();
+        placeMarker = window.L.marker([data.latitude, data.longitude]).addTo(placeMap);
+    }
 });
 
 dialog.querySelector(".dialog-close").addEventListener("click", () => dialog.close());
