@@ -421,6 +421,27 @@ h1 {
     background: #edeeec;
 }
 
+.cafe-search-button {
+    margin-top: 8px;
+}
+
+.cafe-search-message {
+    margin: 6px 0 0;
+    color: var(--on-surface-variant);
+    font-size: 12px;
+}
+
+.cafe-marker-icon {
+    border: 0;
+    background: transparent;
+}
+
+.cafe-marker-icon svg {
+    display: block;
+    width: 28px;
+    height: 40px;
+}
+
 .destination-card {
     cursor: pointer;
 }
