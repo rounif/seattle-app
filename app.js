@@ -6620,6 +6620,15 @@ const supabaseClient = window.supabase.createClient(
     window.SUPABASE_CONFIG.publishableKey
 );
 
+const authForm = document.querySelector(".auth-form");
+const authEmail = authForm.querySelector(".auth-email");
+const authPassword = authForm.querySelector(".auth-password");
+const signInButton = authForm.querySelector(".sign-in");
+const signUpButton = authForm.querySelector(".sign-up");
+const signOutButton = authForm.querySelector(".sign-out");
+const authMessage = document.querySelector(".auth-message");
+const destinationsSection = document.querySelector(".destinations");
+const addDestinationSection = document.querySelector(".add-destination");
 const destinationsGrid = document.querySelector(".destinations-grid");
 const addForm = document.querySelector(".add-form");
 const nameInput = addForm.querySelector(".field-name input");
@@ -6631,6 +6640,31 @@ const dialog = document.querySelector(".destination-dialog");
 const dialogTitle = dialog.querySelector(".dialog-title");
 const dialogDescription = dialog.querySelector(".dialog-description");
 let editingId = null;
+let currentUser = null;
+
+function showMessage(message, isError = false) {
+    authMessage.textContent = message;
+    authMessage.classList.toggle("error", isError);
+}
+
+function updateSession(user) {
+    currentUser = user;
+    const signedIn = Boolean(user);
+
+    authEmail.disabled = signedIn;
+    authPassword.disabled = signedIn;
+    signInButton.hidden = signedIn;
+    signUpButton.hidden = signedIn;
+    signOutButton.hidden = !signedIn;
+    destinationsSection.hidden = !signedIn;
+    addDestinationSection.hidden = !signedIn;
+
+    if (!signedIn) {
+        destinationsGrid.replaceChildren();
+        resetForm();
+        if (dialog.open) dialog.close();
+    }
+}
 
 function resetForm() {
     editingId = null;
@@ -6643,14 +6677,24 @@ function toNullableNumber(value) {
 }
 
 async function loadPlaces() {
+    if (!currentUser) {
+        destinationsGrid.replaceChildren();
+        return;
+    }
+
+    const userId = currentUser.id;
     const { data, error } = await supabaseClient
         .from("places")
         .select("id,name,description,latitude,longitude,created_at")
+        .eq("user_id", userId)
         .order("id", { ascending: true });
+
+    if (!currentUser || currentUser.id !== userId) return;
 
     if (error) {
         console.error("여행지 목록을 불러오지 못했습니다:", error);
         destinationsGrid.replaceChildren();
+        showMessage(`여행지 목록을 불러오지 못했습니다: ${error.message}`, true);
         return;
     }
 
@@ -6712,23 +6756,29 @@ addForm.addEventListener("submit", async (event) => {
     }
 
     if (editingId === null) {
-        const { error } = await supabaseClient.from("places").insert(place);
+        const { error } = await supabaseClient
+            .from("places")
+            .insert({ ...place, user_id: currentUser.id });
         if (error) {
             console.error("여행지를 추가하지 못했습니다:", error);
+            showMessage(`여행지를 추가하지 못했습니다: ${error.message}`, true);
             return;
         }
     } else {
         const { error } = await supabaseClient
             .from("places")
             .update(place)
-            .eq("id", editingId);
+            .eq("id", editingId)
+            .eq("user_id", currentUser.id);
         if (error) {
             console.error("여행지를 수정하지 못했습니다:", error);
+            showMessage(`여행지를 수정하지 못했습니다: ${error.message}`, true);
             return;
         }
     }
 
     resetForm();
+    showMessage("");
     await loadPlaces();
 });
 
@@ -6739,9 +6789,14 @@ destinationsGrid.addEventListener("click", async (event) => {
     const id = Number(card.dataset.id);
 
     if (event.target.closest(".delete-place")) {
-        const { error } = await supabaseClient.from("places").delete().eq("id", id);
+        const { error } = await supabaseClient
+            .from("places")
+            .delete()
+            .eq("id", id)
+            .eq("user_id", currentUser.id);
         if (error) {
             console.error("여행지를 삭제하지 못했습니다:", error);
+            showMessage(`여행지를 삭제하지 못했습니다: ${error.message}`, true);
             return;
         }
         await loadPlaces();
@@ -6753,8 +6808,12 @@ destinationsGrid.addEventListener("click", async (event) => {
             .from("places")
             .select("id,name,description,latitude,longitude")
             .eq("id", id)
+            .eq("user_id", currentUser.id)
             .maybeSingle();
-        if (error || !data) return;
+        if (error || !data) {
+            showMessage(`여행지를 불러오지 못했습니다: ${error?.message || "항목이 없습니다."}`, true);
+            return;
+        }
 
         editingId = data.id;
         nameInput.value = data.name;
@@ -6770,10 +6829,12 @@ destinationsGrid.addEventListener("click", async (event) => {
         .from("places")
         .select("id,name,description")
         .eq("id", id)
+        .eq("user_id", currentUser.id)
         .maybeSingle();
 
     if (error || !data) {
         dialog.close();
+        if (error) showMessage(`여행지 정보를 불러오지 못했습니다: ${error.message}`, true);
         await loadPlaces();
         return;
     }
@@ -6785,4 +6846,77 @@ destinationsGrid.addEventListener("click", async (event) => {
 
 dialog.querySelector(".dialog-close").addEventListener("click", () => dialog.close());
 
-loadPlaces();
+authForm.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    showMessage("");
+
+    try {
+        const { error } = await supabaseClient.auth.signInWithPassword({
+            email: authEmail.value.trim(),
+            password: authPassword.value
+        });
+
+        if (error) {
+            console.error("로그인에 실패했습니다:", error);
+            showMessage(`로그인에 실패했습니다: ${error.message}`, true);
+            return;
+        }
+
+        authPassword.value = "";
+        showMessage("로그인했습니다.");
+    } catch (error) {
+        console.error("로그인 요청 중 오류가 발생했습니다:", error);
+        showMessage(`로그인 요청 중 오류가 발생했습니다: ${error.message}`, true);
+    }
+});
+
+signUpButton.addEventListener("click", async () => {
+    showMessage("");
+
+    try {
+        const { data, error } = await supabaseClient.auth.signUp({
+            email: authEmail.value.trim(),
+            password: authPassword.value
+        });
+
+        if (error) {
+            console.error("가입에 실패했습니다:", error);
+            showMessage(`가입에 실패했습니다: ${error.message}`, true);
+            return;
+        }
+
+        authPassword.value = "";
+        showMessage(data.session
+            ? "가입했습니다."
+            : "가입 요청을 완료했습니다. 이메일을 확인해 가입을 마쳐 주세요.");
+    } catch (error) {
+        console.error("가입 요청 중 오류가 발생했습니다:", error);
+        showMessage(`가입 요청 중 오류가 발생했습니다: ${error.message}`, true);
+    }
+});
+
+signOutButton.addEventListener("click", async () => {
+    showMessage("");
+
+    try {
+        const { error } = await supabaseClient.auth.signOut();
+        if (error) {
+            console.error("로그아웃에 실패했습니다:", error);
+            showMessage(`로그아웃에 실패했습니다: ${error.message}`, true);
+            return;
+        }
+
+        showMessage("로그아웃했습니다.");
+    } catch (error) {
+        console.error("로그아웃 요청 중 오류가 발생했습니다:", error);
+        showMessage(`로그아웃 요청 중 오류가 발생했습니다: ${error.message}`, true);
+    }
+});
+
+supabaseClient.auth.onAuthStateChange((_event, session) => {
+    updateSession(session?.user ?? null);
+
+    if (session) {
+        window.setTimeout(() => loadPlaces(), 0);
+    }
+});

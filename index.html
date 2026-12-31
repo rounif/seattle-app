@@ -30,12 +30,31 @@
         </header>
 
         <main class="main-content">
-            <section class="destinations" aria-label="시애틀 여행지 목록">
+            <section class="auth-panel" aria-label="계정">
+                <form class="auth-form">
+                    <label class="form-field">
+                        <span>이메일</span>
+                        <input class="auth-email" type="email" autocomplete="email" required>
+                    </label>
+                    <label class="form-field">
+                        <span>비밀번호</span>
+                        <input class="auth-password" type="password" autocomplete="current-password" required>
+                    </label>
+                    <div class="auth-actions">
+                        <button class="button button-primary sign-in" type="submit">로그인</button>
+                        <button class="button button-secondary sign-up" type="button">가입</button>
+                        <button class="button button-secondary sign-out" type="button" hidden>로그아웃</button>
+                    </div>
+                </form>
+                <p class="auth-message" role="status" aria-live="polite"></p>
+            </section>
+
+            <section class="destinations" aria-label="시애틀 여행지 목록" hidden>
                 <div class="destinations-grid">
                 </div>
             </section>
 
-            <section class="add-destination" aria-label="새 여행지 추가">
+            <section class="add-destination" aria-label="새 여행지 추가" hidden>
                 <form class="add-form">
                     <label class="form-field field-name">
                         <span>여행지 이름</span>
