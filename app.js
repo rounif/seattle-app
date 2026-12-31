@@ -6614,3 +6614,175 @@ GIFFFFK47I//2Q==`
 document.querySelectorAll("img[data-photo]").forEach((image) => {
     image.src = `data:image/jpeg;base64,${photos[Number(image.dataset.photo)]}`;
 });
+
+const supabaseClient = window.supabase.createClient(
+    window.SUPABASE_CONFIG.url,
+    window.SUPABASE_CONFIG.publishableKey
+);
+
+const destinationsGrid = document.querySelector(".destinations-grid");
+const addForm = document.querySelector(".add-form");
+const nameInput = addForm.querySelector(".field-name input");
+const descriptionInput = addForm.querySelector(".field-description input");
+const latitudeInput = addForm.querySelector(".field-latitude input");
+const longitudeInput = addForm.querySelector(".field-longitude input");
+const submitButton = addForm.querySelector(".button-primary");
+const dialog = document.querySelector(".destination-dialog");
+const dialogTitle = dialog.querySelector(".dialog-title");
+const dialogDescription = dialog.querySelector(".dialog-description");
+let editingId = null;
+
+function resetForm() {
+    editingId = null;
+    addForm.reset();
+    submitButton.innerHTML = '<span class="material-symbols-outlined" aria-hidden="true">add_location_alt</span> 추가';
+}
+
+function toNullableNumber(value) {
+    return value.trim() === "" ? null : Number(value);
+}
+
+async function loadPlaces() {
+    const { data, error } = await supabaseClient
+        .from("places")
+        .select("id,name,description,latitude,longitude,created_at")
+        .order("id", { ascending: true });
+
+    if (error) {
+        console.error("여행지 목록을 불러오지 못했습니다:", error);
+        destinationsGrid.replaceChildren();
+        return;
+    }
+
+    destinationsGrid.replaceChildren();
+    data.forEach((place) => {
+        const card = document.createElement("article");
+        card.className = "destination-card";
+        card.dataset.id = place.id;
+
+        const image = document.createElement("div");
+        image.className = "destination-image";
+        const photoIndex = (place.id - 1) % photos.length;
+        image.innerHTML = `<img data-photo="${photoIndex}" alt="">`;
+
+        const content = document.createElement("div");
+        content.className = "destination-content";
+
+        const details = document.createElement("div");
+        details.className = "destination-details";
+        details.innerHTML = `
+            <header class="destination-heading">
+                <h2></h2>
+            </header>
+            <p></p>
+        `;
+        details.querySelector("h2").textContent = place.name;
+        details.querySelector("p").textContent = place.description || "";
+
+        const actions = document.createElement("footer");
+        actions.className = "card-actions";
+        actions.innerHTML = `
+            <button class="button button-secondary edit-place" type="button">수정</button>
+            <button class="button button-danger delete-place" type="button">삭제</button>
+        `;
+
+        content.append(details, actions);
+        card.append(image, content);
+        destinationsGrid.append(card);
+
+        const cardImage = image.querySelector("img");
+        cardImage.alt = `${place.name} 풍경`;
+        cardImage.src = `data:image/jpeg;base64,${photos[photoIndex]}`;
+    });
+}
+
+addForm.addEventListener("submit", async (event) => {
+    event.preventDefault();
+
+    const place = {
+        name: nameInput.value.trim(),
+        description: descriptionInput.value.trim() || null,
+        latitude: toNullableNumber(latitudeInput.value),
+        longitude: toNullableNumber(longitudeInput.value)
+    };
+
+    if (!place.name) {
+        nameInput.focus();
+        return;
+    }
+
+    if (editingId === null) {
+        const { error } = await supabaseClient.from("places").insert(place);
+        if (error) {
+            console.error("여행지를 추가하지 못했습니다:", error);
+            return;
+        }
+    } else {
+        const { error } = await supabaseClient
+            .from("places")
+            .update(place)
+            .eq("id", editingId);
+        if (error) {
+            console.error("여행지를 수정하지 못했습니다:", error);
+            return;
+        }
+    }
+
+    resetForm();
+    await loadPlaces();
+});
+
+destinationsGrid.addEventListener("click", async (event) => {
+    const card = event.target.closest(".destination-card");
+    if (!card) return;
+
+    const id = Number(card.dataset.id);
+
+    if (event.target.closest(".delete-place")) {
+        const { error } = await supabaseClient.from("places").delete().eq("id", id);
+        if (error) {
+            console.error("여행지를 삭제하지 못했습니다:", error);
+            return;
+        }
+        await loadPlaces();
+        return;
+    }
+
+    if (event.target.closest(".edit-place")) {
+        const { data, error } = await supabaseClient
+            .from("places")
+            .select("id,name,description,latitude,longitude")
+            .eq("id", id)
+            .maybeSingle();
+        if (error || !data) return;
+
+        editingId = data.id;
+        nameInput.value = data.name;
+        descriptionInput.value = data.description || "";
+        latitudeInput.value = data.latitude ?? "";
+        longitudeInput.value = data.longitude ?? "";
+        submitButton.innerHTML = '<span class="material-symbols-outlined" aria-hidden="true">edit</span> 수정';
+        nameInput.focus();
+        return;
+    }
+
+    const { data, error } = await supabaseClient
+        .from("places")
+        .select("id,name,description")
+        .eq("id", id)
+        .maybeSingle();
+
+    if (error || !data) {
+        dialog.close();
+        await loadPlaces();
+        return;
+    }
+
+    dialogTitle.textContent = data.name;
+    dialogDescription.textContent = data.description || "";
+    dialog.showModal();
+});
+
+dialog.querySelector(".dialog-close").addEventListener("click", () => dialog.close());
+
+loadPlaces();

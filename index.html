@@ -11,6 +11,8 @@
     <link href="https://fonts.googleapis.com/css2?family=Commissioner:wght@400;500;600&family=Noto+Sans+KR:wght@400;500;600&display=swap" rel="stylesheet">
     <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
     <link rel="stylesheet" href="style.css">
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="config.js"></script>
     <script src="app.js" defer></script>
 </head>
 <body>
@@ -30,119 +32,6 @@
         <main class="main-content">
             <section class="destinations" aria-label="시애틀 여행지 목록">
                 <div class="destinations-grid">
-                    <article class="destination-card">
-                        <div class="destination-image">
-                            <img data-photo="1" alt="파이크 플레이스 마켓 풍경">
-                        </div>
-                        <div class="destination-content">
-                            <div class="destination-details">
-                                <header class="destination-heading">
-                                    <span class="destination-tag">다운타운</span>
-                                    <h2>파이크 플레이스 마켓</h2>
-                                </header>
-                                <p>바다 내음과 신선한 꽃다발, 이른 아침의 활기가 살아 숨 쉬는 시애틀의 오래된 시장</p>
-                            </div>
-                            <footer class="card-actions">
-                                <button class="button button-secondary" type="button">수정</button>
-                                <button class="button button-danger" type="button">삭제</button>
-                            </footer>
-                        </div>
-                    </article>
-
-                    <article class="destination-card">
-                        <div class="destination-image">
-                            <img data-photo="2" alt="케리 파크 풍경">
-                        </div>
-                        <div class="destination-content">
-                            <div class="destination-details">
-                                <header class="destination-heading">
-                                    <span class="destination-tag">퀸 앤</span>
-                                    <h2>케리 파크</h2>
-                                </header>
-                                <p>스페이스 니들과 푸젯 사운드 바다 너머 레이니어 산까지 한눈에 담기는 고요한 언덕 전망대</p>
-                            </div>
-                            <footer class="card-actions">
-                                <button class="button button-secondary" type="button">수정</button>
-                                <button class="button button-danger" type="button">삭제</button>
-                            </footer>
-                        </div>
-                    </article>
-
-                    <article class="destination-card">
-                        <div class="destination-image">
-                            <img data-photo="3" alt="디스커버리 파크 풍경">
-                        </div>
-                        <div class="destination-content">
-                            <div class="destination-details">
-                                <header class="destination-heading">
-                                    <span class="destination-tag">매그놀리아</span>
-                                    <h2>디스커버리 파크</h2>
-                                </header>
-                                <p>울창한 전나무 숲길을 따라 걸으면 하얀 등대와 잔잔한 해변이 나타나는 도심 속 자연 쉼터</p>
-                            </div>
-                            <footer class="card-actions">
-                                <button class="button button-secondary" type="button">수정</button>
-                                <button class="button button-danger" type="button">삭제</button>
-                            </footer>
-                        </div>
-                    </article>
-
-                    <article class="destination-card">
-                        <div class="destination-image">
-                            <img data-photo="4" alt="치훌리 가든 앤 글래스 풍경">
-                        </div>
-                        <div class="destination-content">
-                            <div class="destination-details">
-                                <header class="destination-heading">
-                                    <span class="destination-tag">시애틀 센터</span>
-                                    <h2>치훌리 가든 앤 글래스</h2>
-                                </header>
-                                <p>숲과 빛을 닮은 다채로운 유리 공예 작품들이 정원처럼 펼쳐지는 몽환적인 전시 공간</p>
-                            </div>
-                            <footer class="card-actions">
-                                <button class="button button-secondary" type="button">수정</button>
-                                <button class="button button-danger" type="button">삭제</button>
-                            </footer>
-                        </div>
-                    </article>
-
-                    <article class="destination-card">
-                        <div class="destination-image">
-                            <img data-photo="5" alt="발라드 록스 풍경">
-                        </div>
-                        <div class="destination-content">
-                            <div class="destination-details">
-                                <header class="destination-heading">
-                                    <span class="destination-tag">발라드</span>
-                                    <h2>발라드 록스</h2>
-                                </header>
-                                <p>바다와 호수가 만나는 수문 너머로 연어가 헤엄치고 식물원 산책로가 이어지는 평화로운 수변 공원</p>
-                            </div>
-                            <footer class="card-actions">
-                                <button class="button button-secondary" type="button">수정</button>
-                                <button class="button button-danger" type="button">삭제</button>
-                            </footer>
-                        </div>
-                    </article>
-
-                    <article class="destination-card">
-                        <div class="destination-image">
-                            <img data-photo="6" alt="알키 비치 풍경">
-                        </div>
-                        <div class="destination-content">
-                            <div class="destination-details">
-                                <header class="destination-heading">
-                                    <span class="destination-tag">웨스트 시애틀</span>
-                                    <h2>알키 비치</h2>
-                                </header>
-                                <p>잔잔한 파도 소리를 들으며 해안 산책로를 걷고 시애틀 스카이라인의 노을을 바라보는 해변</p>
-                            </div>
-                            <footer class="card-actions">
-                                <button class="button button-secondary" type="button">수정</button>
-                                <button class="button button-danger" type="button">삭제</button>
-                            </footer>
-                        </div>
-                    </article>
                 </div>
             </section>
 
@@ -159,8 +48,16 @@
                             <input type="text" placeholder="장소의 분위기나 기억을 한 줄로 적어보세요">
                         </span>
                     </label>
+                    <label class="form-field field-latitude">
+                        <span>위도</span>
+                        <input type="number" step="any" placeholder="예: 47.6062">
+                    </label>
+                    <label class="form-field field-longitude">
+                        <span>경도</span>
+                        <input type="number" step="any" placeholder="예: -122.3321">
+                    </label>
                     <div class="form-submit">
-                        <button class="button button-primary" type="button">
+                        <button class="button button-primary" type="submit">
                             <span class="material-symbols-outlined" aria-hidden="true">add_location_alt</span>
                             추가
                         </button>
@@ -169,5 +66,10 @@
             </section>
         </main>
     </div>
+    <dialog class="destination-dialog">
+        <button class="dialog-close button button-secondary" type="button" aria-label="자세히 보기 닫기">닫기</button>
+        <h2 class="dialog-title"></h2>
+        <p class="dialog-description"></p>
+    </dialog>
 </body>
 </html>
