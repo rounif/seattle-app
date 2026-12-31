@@ -10,6 +10,14 @@
             "headers": {
                 "X-Goog-Api-Key": "${STITCH_API_KEY}"
             }
+        },
+        "Figma": {
+            "url": "https://mcp.figma.com/mcp",
+            "type": "http"
+        },
+        "supabase": {
+            "url": "https://mcp.supabase.com/mcp?project_ref=tgtztkaymxoekdnbaiui",
+            "type": "http"
         }
     }
 }
