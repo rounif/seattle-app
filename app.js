@@ -6640,11 +6640,13 @@ const dialog = document.querySelector(".destination-dialog");
 const dialogTitle = dialog.querySelector(".dialog-title");
 const dialogDescription = dialog.querySelector(".dialog-description");
 const dialogMap = dialog.querySelector(".dialog-map");
+const dialogWeather = dialog.querySelector(".dialog-weather");
 const dialogNoLocation = dialog.querySelector(".dialog-no-location");
 let editingId = null;
 let currentUser = null;
 let placeMap = null;
 let placeMarker = null;
+let weatherRequestNumber = 0;
 
 function showMessage(message, isError = false) {
     authMessage.textContent = message;
@@ -6779,6 +6781,8 @@ async function openPlaceDetails(id) {
 
     dialogMap.hidden = !hasCoordinates;
     dialogNoLocation.hidden = hasCoordinates;
+    dialogWeather.hidden = false;
+    dialogWeather.textContent = "날씨 불러오는 중";
     dialog.showModal();
 
     if (hasCoordinates) {
@@ -6793,6 +6797,43 @@ async function openPlaceDetails(id) {
         placeMap.setView([data.latitude, data.longitude], 14);
         if (placeMarker) placeMarker.remove();
         placeMarker = window.L.marker([data.latitude, data.longitude]).addTo(placeMap);
+        const requestNumber = ++weatherRequestNumber;
+        loadCurrentWeather(data.latitude, data.longitude, requestNumber);
+    } else {
+        weatherRequestNumber += 1;
+        dialogWeather.textContent = "날씨를 불러오지 못했습니다";
+    }
+}
+
+async function loadCurrentWeather(latitude, longitude, requestNumber) {
+    const url = new URL("https://api.open-meteo.com/v1/forecast");
+    url.search = new URLSearchParams({
+        latitude: String(latitude),
+        longitude: String(longitude),
+        current: "temperature_2m,wind_speed_10m",
+        wind_speed_unit: "ms"
+    }).toString();
+
+    try {
+        const response = await fetch(url);
+        if (!response.ok) throw new Error(`Open-Meteo 요청 실패: ${response.status}`);
+
+        const weather = await response.json();
+        const temperature = weather.current?.temperature_2m;
+        const windSpeed = weather.current?.wind_speed_10m;
+        if (!Number.isFinite(temperature) || !Number.isFinite(windSpeed)) {
+            throw new Error("현재 날씨 정보가 없습니다.");
+        }
+
+        if (requestNumber !== weatherRequestNumber || !dialog.open) return;
+
+        const units = weather.current_units || {};
+        dialogWeather.textContent = `현재 기온: ${temperature} ${units.temperature_2m || "°C"} · 바람: ${windSpeed} ${units.wind_speed_10m || "m/s"}`;
+    } catch (error) {
+        console.error("현재 날씨를 불러오지 못했습니다:", error);
+        if (requestNumber === weatherRequestNumber && dialog.open) {
+            dialogWeather.textContent = "날씨를 불러오지 못했습니다";
+        }
     }
 }
 
