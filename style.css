@@ -80,6 +80,16 @@ h1 {
     text-wrap: pretty;
 }
 
+.page-nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.page-nav .button {
+    text-decoration: none;
+}
+
 .hero-image {
     overflow: hidden;
     border: 1px solid var(--outline);
@@ -381,6 +391,29 @@ h1 {
 .dialog-no-location {
     margin: 16px 0 0;
     color: var(--on-surface-variant);
+}
+
+.map-page .hero-copy {
+    grid-column: 1 / -1;
+}
+
+.map-message {
+    margin: 0;
+    padding: 16px 20px;
+    border: 1px solid var(--outline);
+    border-radius: 12px;
+    background: var(--surface-low);
+    color: var(--on-surface-variant);
+}
+
+.all-places-map {
+    width: 100%;
+    min-height: 360px;
+    height: min(68vh, 680px);
+    overflow: hidden;
+    border: 1px solid var(--outline);
+    border-radius: 16px;
+    background: #edeeec;
 }
 
 .destination-card {

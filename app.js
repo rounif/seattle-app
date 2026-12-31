@@ -6742,6 +6742,58 @@ async function loadPlaces() {
         cardImage.alt = `${place.name} 풍경`;
         cardImage.src = `data:image/jpeg;base64,${photos[photoIndex]}`;
     });
+
+    if (window.location.hash.startsWith("#place-")) {
+        const placeId = window.location.hash.slice("#place-".length);
+        if (placeId) await openPlaceDetails(placeId);
+    }
+}
+
+async function openPlaceDetails(id) {
+    if (!currentUser) return;
+
+    const userId = currentUser.id;
+    const { data, error } = await supabaseClient
+        .from("places")
+        .select("id,name,description,latitude,longitude")
+        .eq("id", id)
+        .eq("user_id", userId)
+        .maybeSingle();
+
+    if (!currentUser || currentUser.id !== userId) return;
+
+    if (error || !data) {
+        dialog.close();
+        if (error) showMessage(`여행지 정보를 불러오지 못했습니다: ${error.message}`, true);
+        return;
+    }
+
+    dialogTitle.textContent = data.name;
+    dialogDescription.textContent = data.description || "";
+    const hasCoordinates = Number.isFinite(data.latitude)
+        && Number.isFinite(data.longitude)
+        && data.latitude >= -90
+        && data.latitude <= 90
+        && data.longitude >= -180
+        && data.longitude <= 180;
+
+    dialogMap.hidden = !hasCoordinates;
+    dialogNoLocation.hidden = hasCoordinates;
+    dialog.showModal();
+
+    if (hasCoordinates) {
+        if (!placeMap) {
+            placeMap = window.L.map(dialogMap).setView([data.latitude, data.longitude], 14);
+            window.L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+                attribution: '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap</a> contributors'
+            }).addTo(placeMap);
+        }
+
+        placeMap.invalidateSize();
+        placeMap.setView([data.latitude, data.longitude], 14);
+        if (placeMarker) placeMarker.remove();
+        placeMarker = window.L.marker([data.latitude, data.longitude]).addTo(placeMap);
+    }
 }
 
 addForm.addEventListener("submit", async (event) => {
@@ -6829,46 +6881,7 @@ destinationsGrid.addEventListener("click", async (event) => {
         return;
     }
 
-    const { data, error } = await supabaseClient
-        .from("places")
-        .select("id,name,description,latitude,longitude")
-        .eq("id", id)
-        .eq("user_id", currentUser.id)
-        .maybeSingle();
-
-    if (error || !data) {
-        dialog.close();
-        if (error) showMessage(`여행지 정보를 불러오지 못했습니다: ${error.message}`, true);
-        await loadPlaces();
-        return;
-    }
-
-    dialogTitle.textContent = data.name;
-    dialogDescription.textContent = data.description || "";
-    const hasCoordinates = Number.isFinite(data.latitude)
-        && Number.isFinite(data.longitude)
-        && data.latitude >= -90
-        && data.latitude <= 90
-        && data.longitude >= -180
-        && data.longitude <= 180;
-
-    dialogMap.hidden = !hasCoordinates;
-    dialogNoLocation.hidden = hasCoordinates;
-    dialog.showModal();
-
-    if (hasCoordinates) {
-        if (!placeMap) {
-            placeMap = window.L.map(dialogMap).setView([data.latitude, data.longitude], 14);
-            window.L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
-                attribution: '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap</a> contributors'
-            }).addTo(placeMap);
-        }
-
-        placeMap.invalidateSize();
-        placeMap.setView([data.latitude, data.longitude], 14);
-        if (placeMarker) placeMarker.remove();
-        placeMarker = window.L.marker([data.latitude, data.longitude]).addTo(placeMap);
-    }
+    await openPlaceDetails(card.dataset.id);
 });
 
 dialog.querySelector(".dialog-close").addEventListener("click", () => dialog.close());
